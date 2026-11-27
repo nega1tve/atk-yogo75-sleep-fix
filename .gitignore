@@ -1,0 +1,16 @@
+# Agent / workspace tooling
+.agents/
+skills-lock.json
+
+# Local language preference
+.yogo75-lang
+
+# Never commit vendor archives or backups
+*.asar
+*.bak
+*.tmp.*
+
+# OS / Node artifacts
+node_modules/
+.DS_Store
+Thumbs.db
