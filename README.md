@@ -41,7 +41,8 @@ Unpatched **ATK HUB** contains four bugs in its `EvisionV2` implementation that 
 
 1. **`yogo75-menu.cmd` / `yogo75-sleep.ps1` — Standalone Onboard Sleep Configurator (Zero Dependencies)**
    - Built on native Windows Win32 HID API (PowerShell — **no Node.js or third-party packages required** to fix the keyboard itself).
-   - Reads the full 64-byte config from the keyboard (preserving all your RGB, dot-matrix/TFT, and keymap settings), repairs `sleep` (`46..48`), `dsSleep` (`49..51`), and `scanDelay` (`42`), writes them back cleanly in `24/24/16`-byte chunks, and verifies onboard flash by reading back.
+   - Reads the full 64-byte config from the keyboard (preserving all your RGB, dot-matrix/TFT, and keymap settings), repairs `sleep` (`46..48`, clamped safely within the 16-bit `18h` / `Never = 65535` ceiling) and `dsSleep` (`49..51`) without silently overwriting `scanDelay` (`42`), writes them back cleanly in `24/24/16`-byte chunks, and verifies onboard flash by reading back.
+   - Includes a dedicated **`[6]`** toggle for `Smart SpeedX` (`scanDelay = 2` standard safe mode ↔ `scanDelay = 0` low-latency) *(keep `Smart SpeedX` disabled / `scanDelay = 2` if keys stop responding after waking from light sleep)*.
    - Works over **USB cable** (recommended for first recovery) and over the **2.4G dongle**.
    - Supports **English and Russian** (`[L]` in the menu or `-Lang en` / `-Lang ru`).
 

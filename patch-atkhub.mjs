@@ -212,11 +212,11 @@ function buildApiPatch(code) {
   ev = replaceRegexOnce(ev, /dsSleepH:0,dsSleepL:0,dsSleepM:0/, "dsSleepH:0,dsSleepL:16,dsSleepM:14", "dsSleep default 3600s");
   ev = replaceRegexOnce(ev, /sleepH:0,sleepL:0,sleepM:0/, "sleepH:0,sleepL:44,sleepM:1", "sleep default 300s");
 
-  // 3. Fix sleepH typo in setLightConfig (wrote high byte to sleepH instead of sleepM) and preload config before LED writes
+  // 3. Fix sleepH typo in setLightConfig (wrote high byte to sleepH instead of sleepM), clamp to 16-bit safe range, and preload config before LED writes
   ev = replaceRegexOnce(
     ev,
     /([A-Za-z_$][\w$]*)\.sleep\)\{const ([A-Za-z_$][\w$]*)=\1\.sleep>>8&255;this\.evisionConfig\.sleepL=255&\1\.sleep,this\.evisionConfig\.sleepH=\2\}/,
-    "$1.sleep){this.evisionConfig.sleepL=255&$1.sleep,this.evisionConfig.sleepM=$1.sleep>>8&255,this.evisionConfig.sleepH=$1.sleep>>16&255}",
+    "$1.sleep){const _sl=$1.sleep===65535||$1.sleep===16777215?65535:Math.min(64800,$1.sleep);this.evisionConfig.sleepL=255&_sl,this.evisionConfig.sleepM=_sl>>8&255,this.evisionConfig.sleepH=0}",
     "setLightConfig sleepM fix"
   );
 
@@ -260,11 +260,11 @@ function buildApiPatch(code) {
     "getKeyFunctionWireless slice & heal"
   );
 
-  // 6. Support dsSleepTime in dealKeyFunction & guard against writing 0 sleep/dsSleep in writeKeyFunction
+  // 6. Support dsSleepTime in dealKeyFunction & guard against writing 0 or >16-bit sleep/dsSleep in writeKeyFunction
   ev = replaceRegexOnce(
     ev,
     /const ([A-Za-z_$][\w$]*)=null===\(([A-Za-z_$][\w$]*)=([A-Za-z_$][\w$]*)\.keyboardConfig\)\|\|void 0===\2\?void 0:\2\.sleepTime;this\.evisionConfig\.sleepL=255&\1,this\.evisionConfig\.sleepM=\1>>8&255,this\.evisionConfig\.sleepH=\1>>16&255,this\.evisionConfig\.scanDelay=\3\.keyboardConfig\.lowLatencyMode>=1\?0:2\}async writeKeyFunction\(\)\{await this\.startCorrespond\(\);/,
-    "const $1=null===($2=$3.keyboardConfig)||void 0===$2?void 0:$2.sleepTime;null!=$1&&$1>0&&(this.evisionConfig.sleepL=255&$1,this.evisionConfig.sleepM=$1>>8&255,this.evisionConfig.sleepH=$1>>16&255);{const _ds=$3.keyboardConfig&&$3.keyboardConfig.dsSleepTime;null!=_ds&&_ds>0&&(this.evisionConfig.dsSleepL=255&_ds,this.evisionConfig.dsSleepM=_ds>>8&255,this.evisionConfig.dsSleepH=_ds>>16&255)}this.evisionConfig.scanDelay=$3.keyboardConfig.lowLatencyMode>=1?0:2}async writeKeyFunction(){0===(this.evisionConfig.dsSleepL|this.evisionConfig.dsSleepM|this.evisionConfig.dsSleepH)&&(this.evisionConfig.dsSleepL=16,this.evisionConfig.dsSleepM=14,this.evisionConfig.dsSleepH=0);0===(this.evisionConfig.sleepL|this.evisionConfig.sleepM|this.evisionConfig.sleepH)&&(this.evisionConfig.sleepL=44,this.evisionConfig.sleepM=1,this.evisionConfig.sleepH=0);await this.startCorrespond();",
+    "const $1=null===($2=$3.keyboardConfig)||void 0===$2?void 0:$2.sleepTime;if(null!=$1&&$1>0){const _sl=$1===65535||$1===16777215?65535:Math.min(64800,$1);this.evisionConfig.sleepL=255&_sl,this.evisionConfig.sleepM=_sl>>8&255,this.evisionConfig.sleepH=0}{const _dsRaw=$3.keyboardConfig&&$3.keyboardConfig.dsSleepTime;if(null!=_dsRaw&&_dsRaw>0){const _ds=_dsRaw===65535||_dsRaw===16777215?65535:Math.min(64800,_dsRaw);this.evisionConfig.dsSleepL=255&_ds,this.evisionConfig.dsSleepM=_ds>>8&255,this.evisionConfig.dsSleepH=0}}this.evisionConfig.scanDelay=$3.keyboardConfig.lowLatencyMode>=1?0:2}async writeKeyFunction(){0===(this.evisionConfig.dsSleepL|this.evisionConfig.dsSleepM|this.evisionConfig.dsSleepH)&&(this.evisionConfig.dsSleepL=16,this.evisionConfig.dsSleepM=14,this.evisionConfig.dsSleepH=0);0===(this.evisionConfig.sleepL|this.evisionConfig.sleepM|this.evisionConfig.sleepH)&&(this.evisionConfig.sleepL=44,this.evisionConfig.sleepM=1,this.evisionConfig.sleepH=0);await this.startCorrespond();",
     "dealKeyFunction & writeKeyFunction dsSleep"
   );
 
@@ -305,7 +305,7 @@ function buildPerfSettingPatch(code) {
   chunk = replaceRegexOnce(
     chunk,
     /async function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\)\{([A-Za-z_$][\w$]*)\("handleSleepTime"\)&&await ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)=>\5\.sleepTime=\2,async\(\)=>\{([A-Za-z_$][\w$]*)\?await ([A-Za-z_$][\w$]*)\.setKeyboardFunction\(\{keyboardConfig:\{sleepTime:\2\}\}\):await \7\.setKeyboardFunction\(([A-Za-z_$][\w$]*)\.value\)\}\)\}/,
-    '$&const _yogoHasDs=Boolean($7&&$7.evisionConfig&&"dsSleepL"in $7.evisionConfig),_yogoDsOpts=[{label:"10min",value:600},{label:"30min",value:1800},{label:"60min",value:3600},{label:"120min",value:7200},{label:"Never",value:65535}],_yogoDsVal=()=>$8.value&&$8.value.keyboardConfig&&$8.value.keyboardConfig.dsSleepTime||3600,_yogoOnDs=_v=>$3("handleSleepTime")&&$4(_k=>_k.dsSleepTime=_v,()=>$7.setKeyboardFunction($8.value));',
+    '$&const _yogoHasDs=Boolean($7&&$7.evisionConfig&&"dsSleepL"in $7.evisionConfig),_yogoDsOpts=[{label:"10min",value:600},{label:"30min",value:1800},{label:"60min",value:3600},{label:"120min",value:7200},{label:"12h",value:43200},{label:"Never",value:65535}],_yogoDsVal=()=>$8.value&&$8.value.keyboardConfig&&$8.value.keyboardConfig.dsSleepTime||3600,_yogoOnDs=_v=>$3("handleSleepTime")&&$4(_k=>_k.dsSleepTime=_v,()=>$7.setKeyboardFunction($8.value));',
     "PerformancePower setup deep sleep helpers"
   );
 

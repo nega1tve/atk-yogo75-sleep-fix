@@ -38,7 +38,9 @@ $I18N = @{
     en = @{
         NeverFmt          = "Never ({0})"
         ZeroBroken        = "0 sec (CORRUPTED / INSTANT SLEEP!)"
+        OverflowWarnFmt   = "{0} sec (~{1} min) [>65535 16-bit limit!]"
         SecMinFmt         = "{0} sec (~{1} min)"
+        ClampNoteFmt      = "[i] Timer {0} sec exceeds safe 16-bit finite ceiling (65535 = Never); clamped to 64800 sec (18 hours / 1080 min)."
         NotFoundWarn      = "[!] ATK YOGO 75 / 75 PRO keyboard not detected via USB cable or 2.4G dongle."
         AsleepOrBusyWarn  = "  [i] Dongle found, but keyboard did not respond (asleep or open in ATK HUB — tap any key to wake it up, or close ATK HUB)."
         ModeWired         = "USB Cable ({0}, PID {1})"
@@ -47,8 +49,8 @@ $I18N = @{
         LblLightSleep     = "  Light sleep (backlight, bytes 46..48) : {0}"
         LblDeepSleep      = "  Deep 2.4G radio sleep (bytes 49..51)  : {0}"
         LblSmartSpeed     = "  Low-latency mode (Smart SpeedX)       : {0}"
-        SpeedOn           = "Enabled (scanDelay=0)"
-        SpeedOff          = "Disabled (scanDelay={0})"
+        SpeedOn           = "Enabled (scanDelay=0 — if keys freeze after light sleep, press [6] to disable)"
+        SpeedOff          = "Disabled (scanDelay={0}, standard safe mode)"
         MissingPatcher    = "[!] Patch script not found: {0}"
         MissingNode       = "[!] Node.js (v18+) is required to patch ATK HUB, but 'node' was not found in PATH."
         ClosingAtk        = "Closing running ATK HUB process before patching..."
@@ -57,32 +59,36 @@ $I18N = @{
         ExitCodeErr       = "[!] Operation exited with code {0}"
         ErrNoKeyboard     = "YOGO 75 / 75 PRO keyboard not found!"
         WirelessWriteNote = "[i] Writing over 2.4G dongle (make sure the keyboard is awake — tap any key first)..."
-        WriteSuccess      = "[OK] Sleep timers written and verified in keyboard onboard memory!"
+        WriteSuccess      = "[OK] Settings written and verified in keyboard onboard memory!"
         VerifyLight       = "  Light sleep (backlight)   : {0}"
         VerifyDeep        = "  Deep 2.4G radio sleep     : {0}"
         VerifyScanDelay   = "  scanDelay (Smart SpeedX)  : {0}"
         BannerTitle       = "   ATK YOGO 75 / 75 PRO — Sleep & ATK HUB Patch Utility"
         SelectAction      = "Select an action:"
-        Menu1             = "  [1] Set custom sleep timers (in minutes, or 0 = Never)"
+        Menu1             = "  [1] Set custom sleep timers (in minutes up to 1080 = 18h, or 0 = Never)"
         Menu2             = "  [2] Quick preset: 5 min backlight / 60 min deep sleep (recommended)"
         Menu3             = "  [3] Quick preset: 3 min backlight / 30 min deep sleep"
         Menu4             = "  [4] Apply ATK HUB patch (saves .orig.bak backup)"
         Menu5             = "  [5] Rollback ATK HUB patch (restore original from .orig.bak)"
+        Menu6             = "  [6] Toggle Smart SpeedX (scanDelay=2 safe default <-> scanDelay=0 low latency)"
         MenuLang          = "  [L] Switch language: English -> Русский"
         Menu0             = "  [0] Exit"
         PromptChoice      = "Your choice"
-        ConnectFirstErr   = "[!] Please connect the keyboard first (USB cable recommended if 2.4G is disconnecting)!"
-        PromptLightMin    = "Light backlight sleep in minutes (e.g. 5, or 0 = Never)"
-        PromptDeepMin     = "Deep 2.4G radio sleep in minutes (e.g. 60, or 0 = Never)"
+        ConnectFirstErr   = "[!] Please connect the keyboard first (USB cable in USB mode recommended if 2.4G is asleep)!"
+        PromptLightMin    = "Light backlight sleep in minutes (1..1080, e.g. 5, or 0 = Never)"
+        PromptDeepMin     = "Deep 2.4G radio sleep in minutes (1..1080 = up to 18h, e.g. 60, or 0 = Never)"
         UpdatedOk         = "[OK] Sleep timers updated and verified!"
         Preset5_60Ok      = "[OK] Applied preset: 5 min light sleep / 60 min deep 2.4G sleep!"
         Preset3_30Ok      = "[OK] Applied preset: 3 min light sleep / 30 min deep 2.4G sleep!"
+        ToggledSpeedOkFmt = "[OK] Smart SpeedX updated: {0}"
         ErrPrefix         = "[Error] {0}"
     }
     ru = @{
         NeverFmt          = "Никогда (Never / {0})"
         ZeroBroken        = "0 сек (СБИТ / МГНОВЕННЫЙ СОН!)"
+        OverflowWarnFmt   = "{0} сек (~{1} мин) [>65535, выход за 16 бит!]"
         SecMinFmt         = "{0} сек (~{1} мин)"
+        ClampNoteFmt      = "[i] Таймер {0} сек превышает безопасный 16-битный предел (65535 = Никогда); ограничен до 64800 сек (18 часов / 1080 мин)."
         NotFoundWarn      = "[!] Клавиатура ATK YOGO 75 / 75 PRO не найдена по USB-кабелю или 2.4G-донглу."
         AsleepOrBusyWarn  = "  [i] Донгл виден, но сама клавиатура не ответила (спит или занята открытым ATK HUB — нажмите любую клавишу или закройте ATK HUB)."
         ModeWired         = "По кабелю ({0}, PID {1})"
@@ -91,8 +97,8 @@ $I18N = @{
         LblLightSleep     = "  Лёгкий сон (подсветка, байты 46..48) : {0}"
         LblDeepSleep      = "  Глубокий радио-сон (2.4G, байты 49..51): {0}"
         LblSmartSpeed     = "  Режим низкой задержки (Smart SpeedX)   : {0}"
-        SpeedOn           = "Включён (scanDelay=0)"
-        SpeedOff          = "Выключен (scanDelay={0})"
+        SpeedOn           = "Включён (scanDelay=0 — если после сна не реагируют клавиши, отключите через [6])"
+        SpeedOff          = "Выключен (scanDelay={0}, штатный безопасный режим)"
         MissingPatcher    = "[!] Не найден скрипт патчера: {0}"
         MissingNode       = "[!] Для патча ATK HUB нужен установленный Node.js (v18+), но команда 'node' не найдена в PATH."
         ClosingAtk        = "Закрываю запущенный ATK HUB перед операцией..."
@@ -107,20 +113,22 @@ $I18N = @{
         VerifyScanDelay   = "  scanDelay (Smart SpeedX) : {0}"
         BannerTitle       = "   ATK YOGO 75 / 75 PRO — Управление сном и патчем ATK HUB"
         SelectAction      = "Выберите действие:"
-        Menu1             = "  [1] Задать свои таймеры сна (в минутах, либо 0 = Никогда)"
+        Menu1             = "  [1] Задать свои таймеры сна (в минутах до 1080 = 18 ч, либо 0 = Никогда)"
         Menu2             = "  [2] Быстрый пресет: 5 мин подсветка / 60 мин глубокий сон (рекомендуется)"
         Menu3             = "  [3] Быстрый пресет: 3 мин подсветка / 30 мин глубокий сон"
         Menu4             = "  [4] Накатить патч на ATK HUB (сохранит резервную копию .orig.bak)"
         Menu5             = "  [5] Откатить патч ATK HUB (вернуть оригинальные файлы из .orig.bak)"
+        Menu6             = "  [6] Переключить Smart SpeedX (scanDelay=2 штатный <-> scanDelay=0 низкая задержка)"
         MenuLang          = "  [L] Сменить язык / Switch language: Русский -> English"
         Menu0             = "  [0] Выход"
         PromptChoice      = "Ваш выбор"
-        ConnectFirstErr   = "[!] Сначала подключите клавиатуру (желательно по кабелю, если донгл отваливается)!"
-        PromptLightMin    = "Лёгкий сон подсветки в минутах (например 5, или 0 = Никогда)"
-        PromptDeepMin     = "Глубокий радио-сон 2.4G в минутах (например 60, или 0 = Никогда)"
+        ConnectFirstErr   = "[!] Сначала подключите клавиатуру (по кабелю в режиме USB, если донгл спит)!"
+        PromptLightMin    = "Лёгкий сон подсветки в минутах (1..1080, например 5, или 0 = Никогда)"
+        PromptDeepMin     = "Глубокий радио-сон 2.4G в минутах (1..1080 = до 18 ч, например 60, или 0 = Никогда)"
         UpdatedOk         = "[OK] Таймеры успешно обновлены и проверены!"
         Preset5_60Ok      = "[OK] Установлено: 5 мин лёгкий сон / 60 мин глубокий радио-сон!"
         Preset3_30Ok      = "[OK] Установлено: 3 мин лёгкий сон / 30 мин глубокий радио-сон!"
+        ToggledSpeedOkFmt = "[OK] Режим Smart SpeedX обновлён: {0}"
         ErrPrefix         = "[Ошибка] {0}"
     }
 }
@@ -132,6 +140,16 @@ function Tr([string]$key, [object[]]$fmtArgs = @()) {
         return ($tmpl -f $fmtArgs)
     }
     return $tmpl
+}
+
+function Normalize-SleepSec([int]$sec) {
+    if ($sec -lt 0) { return -1 }
+    if ($sec -eq 0 -or $sec -eq 65535 -or $sec -eq 16777215) { return 65535 }
+    if ($sec -gt 64800) {
+        Write-Host (Tr 'ClampNoteFmt' @($sec)) -ForegroundColor Yellow
+        return 64800
+    }
+    return $sec
 }
 
 Add-Type -TypeDefinition @"
@@ -185,6 +203,15 @@ public class Yogo75Hid {
         public ushort NumberFeatureDataIndices;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public struct OVERLAPPED {
+        public IntPtr Internal;
+        public IntPtr InternalHigh;
+        public uint Offset;
+        public uint OffsetHigh;
+        public IntPtr hEvent;
+    }
+
     [DllImport("hid.dll")] static extern void HidD_GetHidGuid(out Guid hidGuid);
     [DllImport("hid.dll", SetLastError = true)] static extern bool HidD_GetAttributes(SafeFileHandle h, ref HIDD_ATTRIBUTES attr);
     [DllImport("hid.dll", SetLastError = true)] static extern bool HidD_GetPreparsedData(SafeFileHandle h, out IntPtr preparsed);
@@ -201,6 +228,20 @@ public class Yogo75Hid {
 
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Auto)]
     static extern SafeFileHandle CreateFile(string fileName, uint desiredAccess, uint shareMode, IntPtr securityAttributes, uint creationDisposition, uint flagsAndAttributes, IntPtr templateFile);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool WriteFile(SafeFileHandle hFile, byte[] lpBuffer, uint nNumberOfBytesToWrite, out uint lpNumberOfBytesWritten, ref OVERLAPPED lpOverlapped);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool ReadFile(SafeFileHandle hFile, byte[] lpBuffer, uint nNumberOfBytesToRead, out uint lpNumberOfBytesRead, ref OVERLAPPED lpOverlapped);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool GetOverlappedResult(SafeFileHandle hFile, ref OVERLAPPED lpOverlapped, out uint lpNumberOfBytesTransferred, bool bWait);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern IntPtr CreateEvent(IntPtr lpEventAttributes, bool bManualReset, bool bInitialState, string lpName);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern uint WaitForSingleObject(IntPtr hHandle, uint dwMilliseconds);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool CloseHandle(IntPtr hObject);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool CancelIoEx(SafeFileHandle hFile, IntPtr lpOverlapped);
 
     const uint DIGCF_PRESENT = 0x02;
     const uint DIGCF_DEVICEINTERFACE = 0x10;
@@ -210,6 +251,7 @@ public class Yogo75Hid {
     const uint FILE_SHARE_WRITE = 0x02;
     const uint OPEN_EXISTING = 3;
     const uint FILE_FLAG_OVERLAPPED = 0x40000000;
+    const uint ERROR_IO_PENDING = 997;
 
     public class DeviceTarget {
         public string Path;
@@ -276,7 +318,7 @@ public class Yogo75Hid {
         return wired ?? dongle;
     }
 
-    private static byte[] SendCmd(FileStream fs, int outLen, int inLen, ref byte seq, byte cmd, ushort offset, byte len, byte[] payload) {
+    private static byte[] SendCmd(SafeFileHandle h, int outLen, int inLen, ref byte seq, byte cmd, ushort offset, byte len, byte[] payload) {
         byte mySeq = seq++;
         if (seq > 250) seq = 1;
         byte[] outBuf = new byte[outLen];
@@ -293,24 +335,49 @@ public class Yogo75Hid {
             Array.Copy(payload, 0, outBuf, 9, Math.Min(payload.Length, outLen - 9));
         }
 
-        fs.Write(outBuf, 0, outBuf.Length);
-        fs.Flush();
+        IntPtr evW = CreateEvent(IntPtr.Zero, true, false, null);
+        try {
+            OVERLAPPED ovW = new OVERLAPPED { hEvent = evW };
+            uint written = 0;
+            if (!WriteFile(h, outBuf, (uint)outBuf.Length, out written, ref ovW)) {
+                int err = Marshal.GetLastWin32Error();
+                if (err != ERROR_IO_PENDING) throw new IOException("HID write error " + err + " on cmd 0x" + cmd.ToString("X2"));
+                if (WaitForSingleObject(evW, 900) != 0) {
+                    CancelIoEx(h, IntPtr.Zero);
+                    throw new TimeoutException("HID write timeout (keyboard asleep) on cmd 0x" + cmd.ToString("X2"));
+                }
+                GetOverlappedResult(h, ref ovW, out written, false);
+            }
+        } finally {
+            CloseHandle(evW);
+        }
 
-        DateTime deadline = DateTime.UtcNow.AddMilliseconds(2500);
+        DateTime deadline = DateTime.UtcNow.AddMilliseconds(2200);
         while (DateTime.UtcNow < deadline) {
             byte[] inBuf = new byte[inLen];
-            var ar = fs.BeginRead(inBuf, 0, inBuf.Length, null, null);
-            if (!ar.AsyncWaitHandle.WaitOne(800)) {
-                throw new TimeoutException("HID response timeout on cmd 0x" + cmd.ToString("X2"));
-            }
-            int read = fs.EndRead(ar);
-            int start = (read > 1 && inBuf[0] != 0xAA && inBuf[1] == 0xAA) ? 1 : 0;
-            byte[] pkt = new byte[read - start];
-            Array.Copy(inBuf, start, pkt, 0, pkt.Length);
-            if (pkt.Length >= 7 && pkt[0] == 0xAA) {
-                if (pkt[2] == 0xFF) throw new Exception("Device rejected command 0x" + cmd.ToString("X2"));
-                ushort respSeq = (ushort)(pkt[5] | (pkt[6] << 8));
-                if (respSeq == mySeq || pkt[1] == cmd) return pkt;
+            IntPtr evR = CreateEvent(IntPtr.Zero, true, false, null);
+            try {
+                OVERLAPPED ovR = new OVERLAPPED { hEvent = evR };
+                uint read = 0;
+                if (!ReadFile(h, inBuf, (uint)inBuf.Length, out read, ref ovR)) {
+                    int err = Marshal.GetLastWin32Error();
+                    if (err != ERROR_IO_PENDING) throw new IOException("HID read error " + err + " on cmd 0x" + cmd.ToString("X2"));
+                    if (WaitForSingleObject(evR, 800) != 0) {
+                        CancelIoEx(h, IntPtr.Zero);
+                        throw new TimeoutException("HID response timeout on cmd 0x" + cmd.ToString("X2"));
+                    }
+                    GetOverlappedResult(h, ref ovR, out read, false);
+                }
+                int start = (read > 1 && inBuf[0] != 0xAA && inBuf[1] == 0xAA) ? 1 : 0;
+                byte[] pkt = new byte[read - start];
+                Array.Copy(inBuf, start, pkt, 0, pkt.Length);
+                if (pkt.Length >= 7 && pkt[0] == 0xAA) {
+                    if (pkt[2] == 0xFF) throw new Exception("Device rejected command 0x" + cmd.ToString("X2"));
+                    ushort respSeq = (ushort)(pkt[5] | (pkt[6] << 8));
+                    if (respSeq == mySeq || pkt[1] == cmd) return pkt;
+                }
+            } finally {
+                CloseHandle(evR);
             }
         }
         throw new TimeoutException("No matching response received for cmd 0x" + cmd.ToString("X2"));
@@ -319,17 +386,18 @@ public class Yogo75Hid {
     public static byte[] ReadConfig(DeviceTarget dev) {
         using (SafeFileHandle h = CreateFile(dev.Path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, IntPtr.Zero)) {
             if (h.IsInvalid) throw new IOException("Failed to open HID interface (Win32 error " + Marshal.GetLastWin32Error() + ")");
-            using (FileStream fs = new FileStream(h, FileAccess.ReadWrite, Math.Max(dev.OutLen, dev.InLen), true)) {
+            try {
                 byte seq = 1;
-                SendCmd(fs, dev.OutLen, dev.InLen, ref seq, 16, 0, 0, null);
+                SendCmd(h, dev.OutLen, dev.InLen, ref seq, 16, 0, 0, null);
                 byte[] cfg = new byte[64];
                 int[][] chunks = new int[][] { new int[]{0, 24}, new int[]{24, 24}, new int[]{48, 16} };
                 foreach (var ch in chunks) {
-                    var resp = SendCmd(fs, dev.OutLen, dev.InLen, ref seq, 20, (ushort)ch[0], (byte)ch[1], null);
+                    var resp = SendCmd(h, dev.OutLen, dev.InLen, ref seq, 20, (ushort)ch[0], (byte)ch[1], null);
                     Array.Copy(resp, 8, cfg, ch[0], Math.Min(ch[1], resp.Length - 8));
                 }
-                try { SendCmd(fs, dev.OutLen, dev.InLen, ref seq, 17, 0, 0, null); } catch {}
                 return cfg;
+            } finally {
+                CancelIoEx(h, IntPtr.Zero);
             }
         }
     }
@@ -337,15 +405,15 @@ public class Yogo75Hid {
     public static byte[] WriteSleepAndLatency(DeviceTarget dev, int sleepSec, int deepSleepSec, int lowLatency) {
         using (SafeFileHandle h = CreateFile(dev.Path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, IntPtr.Zero)) {
             if (h.IsInvalid) throw new IOException("Failed to open HID interface (Win32 error " + Marshal.GetLastWin32Error() + ")");
-            using (FileStream fs = new FileStream(h, FileAccess.ReadWrite, Math.Max(dev.OutLen, dev.InLen), true)) {
+            try {
                 byte seq = 1;
-                SendCmd(fs, dev.OutLen, dev.InLen, ref seq, 16, 0, 0, null);
+                SendCmd(h, dev.OutLen, dev.InLen, ref seq, 16, 0, 0, null);
 
                 // 1. Read full 64-byte config first so all user RGB/TFT/keymap settings remain untouched
                 byte[] cfg = new byte[64];
                 int[][] chunks = new int[][] { new int[]{0, 24}, new int[]{24, 24}, new int[]{48, 16} };
                 foreach (var ch in chunks) {
-                    var resp = SendCmd(fs, dev.OutLen, dev.InLen, ref seq, 20, (ushort)ch[0], (byte)ch[1], null);
+                    var resp = SendCmd(h, dev.OutLen, dev.InLen, ref seq, 20, (ushort)ch[0], (byte)ch[1], null);
                     Array.Copy(resp, 8, cfg, ch[0], Math.Min(ch[1], resp.Length - 8));
                 }
 
@@ -364,22 +432,23 @@ public class Yogo75Hid {
                 }
 
                 // 2. Write back cleanly using 24/24/16 chunks (works identically on wired 65B and wireless 33B)
-                SendCmd(fs, dev.OutLen, dev.InLen, ref seq, 47, 0, 0, null);
+                SendCmd(h, dev.OutLen, dev.InLen, ref seq, 47, 0, 0, null);
                 foreach (var ch in chunks) {
                     byte[] slice = new byte[ch[1]];
                     Array.Copy(cfg, ch[0], slice, 0, ch[1]);
-                    SendCmd(fs, dev.OutLen, dev.InLen, ref seq, 21, (ushort)ch[0], (byte)ch[1], slice);
+                    SendCmd(h, dev.OutLen, dev.InLen, ref seq, 21, (ushort)ch[0], (byte)ch[1], slice);
                 }
 
                 // 3. Read back to verify onboard flash
                 byte[] verify = new byte[64];
                 foreach (var ch in chunks) {
-                    var resp = SendCmd(fs, dev.OutLen, dev.InLen, ref seq, 20, (ushort)ch[0], (byte)ch[1], null);
+                    var resp = SendCmd(h, dev.OutLen, dev.InLen, ref seq, 20, (ushort)ch[0], (byte)ch[1], null);
                     Array.Copy(resp, 8, verify, ch[0], Math.Min(ch[1], resp.Length - 8));
                 }
 
-                try { SendCmd(fs, dev.OutLen, dev.InLen, ref seq, 17, 0, 0, null); } catch {}
                 return verify;
+            } finally {
+                CancelIoEx(h, IntPtr.Zero);
             }
         }
     }
@@ -390,6 +459,7 @@ function Format-SleepValue([int]$sec) {
     if ($sec -eq 65535 -or $sec -eq 16777215) { return (Tr 'NeverFmt' @($sec)) }
     if ($sec -eq 0) { return (Tr 'ZeroBroken') }
     $min = [math]::Round($sec / 60.0, 2)
+    if ($sec -gt 65535) { return (Tr 'OverflowWarnFmt' @($sec, $min)) }
     return (Tr 'SecMinFmt' @($sec, $min))
 }
 
@@ -466,11 +536,13 @@ function Invoke-PatchTool([string]$subcmd) {
 }
 
 if ($SleepMin -ge 0) {
-    $SleepSec = if ($SleepMin -eq 0) { 65535 } else { [int][math]::Round($SleepMin * 60) }
+    $SleepSec = if ($SleepMin -le 0) { 65535 } else { [int][math]::Round($SleepMin * 60) }
 }
 if ($DeepSleepMin -ge 0) {
-    $DeepSleepSec = if ($DeepSleepMin -eq 0) { 65535 } else { [int][math]::Round($DeepSleepMin * 60) }
+    $DeepSleepSec = if ($DeepSleepMin -le 0) { 65535 } else { [int][math]::Round($DeepSleepMin * 60) }
 }
+if ($SleepSec -ge 0) { $SleepSec = Normalize-SleepSec $SleepSec }
+if ($DeepSleepSec -ge 0) { $DeepSleepSec = Normalize-SleepSec $DeepSleepSec }
 
 if ($Action -eq 'status') {
     Show-KeyboardStatus | Out-Null
@@ -519,6 +591,7 @@ while ($true) {
     Write-Host (Tr 'Menu3')
     Write-Host (Tr 'Menu4')
     Write-Host (Tr 'Menu5')
+    Write-Host (Tr 'Menu6')
     Write-Host (Tr 'MenuLang')
     Write-Host (Tr 'Menu0')
     $choice = (Read-Host "`n$(Tr 'PromptChoice')").Trim().ToUpper()
@@ -532,25 +605,34 @@ while ($true) {
                 $in2 = (Read-Host (Tr 'PromptDeepMin')) -replace ',', '.'
                 $m1 = [double]::Parse($in1, [System.Globalization.CultureInfo]::InvariantCulture)
                 $m2 = [double]::Parse($in2, [System.Globalization.CultureInfo]::InvariantCulture)
-                $s1 = if ($m1 -le 0) { 65535 } else { [int][math]::Round($m1 * 60) }
-                $s2 = if ($m2 -le 0) { 65535 } else { [int][math]::Round($m2 * 60) }
-                [Yogo75Hid]::WriteSleepAndLatency($dev, $s1, $s2, 1) | Out-Null
+                $s1 = Normalize-SleepSec $(if ($m1 -le 0) { 65535 } else { [int][math]::Round($m1 * 60) })
+                $s2 = Normalize-SleepSec $(if ($m2 -le 0) { 65535 } else { [int][math]::Round($m2 * 60) })
+                [Yogo75Hid]::WriteSleepAndLatency($dev, $s1, $s2, -1) | Out-Null
                 Write-Host (Tr 'UpdatedOk') -ForegroundColor Green
             }
             '2' {
                 $dev = [Yogo75Hid]::FindYogo()
                 if (-not $dev) { Write-Host (Tr 'ConnectFirstErr') -ForegroundColor Red; continue }
-                [Yogo75Hid]::WriteSleepAndLatency($dev, 300, 3600, 1) | Out-Null
+                [Yogo75Hid]::WriteSleepAndLatency($dev, 300, 3600, -1) | Out-Null
                 Write-Host (Tr 'Preset5_60Ok') -ForegroundColor Green
             }
             '3' {
                 $dev = [Yogo75Hid]::FindYogo()
                 if (-not $dev) { Write-Host (Tr 'ConnectFirstErr') -ForegroundColor Red; continue }
-                [Yogo75Hid]::WriteSleepAndLatency($dev, 180, 1800, 1) | Out-Null
+                [Yogo75Hid]::WriteSleepAndLatency($dev, 180, 1800, -1) | Out-Null
                 Write-Host (Tr 'Preset3_30Ok') -ForegroundColor Green
             }
             '4' { Invoke-PatchTool 'apply' }
             '5' { Invoke-PatchTool 'rollback' }
+            '6' {
+                $dev = [Yogo75Hid]::FindYogo()
+                if (-not $dev) { Write-Host (Tr 'ConnectFirstErr') -ForegroundColor Red; continue }
+                $curCfg = [Yogo75Hid]::ReadConfig($dev)
+                $nextLowLatency = if ($curCfg[42] -eq 0) { 0 } else { 1 }
+                $verCfg = [Yogo75Hid]::WriteSleepAndLatency($dev, -1, -1, $nextLowLatency)
+                $stateStr = if ($verCfg[42] -eq 0) { Tr 'SpeedOn' } else { Tr 'SpeedOff' @($verCfg[42]) }
+                Write-Host (Tr 'ToggledSpeedOkFmt' @($stateStr)) -ForegroundColor Green
+            }
             'L' {
                 $script:CurrentLang = if ($script:CurrentLang -eq 'ru') { 'en' } else { 'ru' }
                 Set-Content -Path $LangPrefFile -Value $script:CurrentLang -Encoding ascii -NoNewline
